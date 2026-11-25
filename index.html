@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YouTube Thumbnail Maker — pick a style, type your words, download it</title>
+<meta name="description" content="Free YouTube thumbnail maker. Pick a YouTube-specific template, type your title, drag the text, download a 1280×720 PNG. No signup, no upload.">
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --amber:#f59e0b; --text:#f1f5f9; --muted:#94a3b8; --line:#334155; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:20px 20px 0; max-width:1100px; margin:0 auto; }
+  h1 { margin:0; font-size:28px; } h1 span { color:var(--amber); }
+  header p { color:var(--muted); margin:6px 0 0; }
+  main { max-width:1100px; margin:0 auto; padding:20px; display:grid; grid-template-columns:340px 1fr; gap:20px; align-items:start; }
+  @media (max-width:800px){ main{grid-template-columns:1fr;} }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; }
+  label { display:block; font-size:13px; font-weight:700; margin:14px 0 6px; }
+  label:first-child { margin-top:0; }
+  input[type=text], select { width:100%; padding:10px; border-radius:8px; border:1px solid var(--line); background:#0f172a; color:var(--text); font-size:15px; }
+  input[type=range]{ width:100%; }
+  .templates { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .templates button, .swatches button { padding:10px 8px; border-radius:8px; border:1px solid var(--line); background:#0f172a; color:var(--text); cursor:pointer; font-size:13px; text-align:left; }
+  .templates button.active, .swatches button.active { border-color:var(--amber); outline:2px solid var(--amber); }
+  .templates button small { display:block; color:var(--muted); font-size:11px; margin-top:3px; }
+  .swatches { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; }
+  .swatches button { height:44px; padding:0; }
+  .row { display:flex; gap:8px; margin-top:14px; }
+  .row button { flex:1; padding:12px; border-radius:8px; border:0; cursor:pointer; font-size:15px; font-weight:700; }
+  #exportBtn { background:var(--amber); color:#111827; }
+  #resetBtn { background:#334155; color:var(--text); }
+  .hint { color:var(--muted); font-size:12px; margin:10px 0 0; line-height:1.5; }
+  #previewWrap { position:relative; }
+  canvas { width:100%; height:auto; display:block; border-radius:12px; border:1px solid var(--line); cursor:grab; touch-action:none; }
+  canvas:active { cursor:grabbing; }
+  .meta { display:flex; justify-content:space-between; color:var(--muted); font-size:13px; margin-top:8px; }
+  #status { color:var(--amber); min-height:1.2em; font-size:13px; margin-top:8px; }
+  footer { max-width:1100px; margin:0 auto; padding:0 20px 24px; color:var(--muted); font-size:13px; line-height:1.6; }
+  footer a { color:var(--amber); }
+  footer .support { display:flex; gap:16px; align-items:center; flex-wrap:wrap; margin-top:12px; }
+  footer .support img { display:block; height:40px; border:0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>YouTube <span>Thumbnail Maker</span></h1>
+  <p>A thumbnail that gets clicked — pick a style, type your words, download it. Free, no signup, nothing uploaded.</p>
+</header>
+<main>
+  <section class="card" aria-label="Thumbnail controls">
+    <label>1. Pick a style</label>
+    <div class="templates" id="templateList"></div>
+
+    <label for="titleInput">2. Your title</label>
+    <input type="text" id="titleInput" maxlength="120"
+      value="I Built a $100 vs $10,000 Gaming Setup" autocomplete="off">
+    <p class="hint">Tip: short titles read best at thumbnail size. Try 4–8 words.</p>
+
+    <label for="subtitleInput">Small line (optional)</label>
+    <input type="text" id="subtitleInput" maxlength="60" value="Which one wins?" autocomplete="off">
+
+    <label>3. Background</label>
+    <div class="swatches" id="bgList"></div>
+
+    <label for="colourSelect">Text colour</label>
+    <select id="colourSelect">
+      <option value="#ffffff">White</option>
+      <option value="#facc15">Yellow</option>
+      <option value="#111827">Black</option>
+      <option value="#ef4444">Red</option>
+    </select>
+
+    <label for="sizeRange">Text size: <span id="sizeVal">100%</span></label>
+    <input type="range" id="sizeRange" min="70" max="130" value="100">
+
+    <div class="row">
+      <button id="exportBtn" type="button">Download PNG (1280 × 720)</button>
+      <button id="resetBtn" type="button">Reset position</button>
+    </div>
+    <p class="hint">Drag the text on the preview to move it. The download is a real 1280 × 720 PNG — the size YouTube recommends for thumbnails.</p>
+  </section>
+
+  <section aria-label="Live preview">
+    <div id="previewWrap"><canvas id="canvas" width="1280" height="720"></canvas></div>
+    <div class="meta"><span>Live preview — exactly what you download</span><span>1280 × 720 PNG</span></div>
+    <p id="status" role="status"></p>
+  </section>
+</main>
+<footer>
+  <p>How it works: everything runs in your browser — your title never leaves this page. Pick a template, type, drag, download.</p>
+  <p>Honest note: Canva Free already makes good thumbnails. This tool is for when you want a YouTube-specific template in seconds, with no account and no upload.</p>
+  <p><a href="https://github.com/mrabr381/youtube-thumbnail-maker">Source on GitHub</a></p>
+  <p class="support">
+    <a href="https://github.com/mrabr381/youtube-thumbnail-maker" target="_blank" rel="noopener">⭐ Star on GitHub</a>
+    <a href="https://www.buymeacoffee.com/muhammadabubakar" target="_blank" rel="noopener"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="40"></a>
+  </p>
+</footer>
+<script src="logic.js"></script>
+<script>
+(function () {
+  var L = window.ThumbnailLogic;
+  var canvas = document.getElementById('canvas');
+  var ctx = canvas.getContext('2d');
+  var state = {
+    template: 'shock',
+    title: 'I Built a $100 vs $10,000 Gaming Setup',
+    subtitle: 'Which one wins?',
+    background: 'sunset',
+    colour: '#ffffff',
+    sizePct: 100,
+    offset: { x: 0, y: 0 }
+  };
+  var statusEl = document.getElementById('status');
+
+  function bgFill(bg) {
+    if (bg.type === 'gradient') {
+      var g = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+      g.addColorStop(0, bg.colors[0]); g.addColorStop(1, bg.colors[1]);
+      return g;
+    }
+    return bg.colors[0];
+  }
+  function drawText(lines, box, fontSize, colour, align) {
+    ctx.fillStyle = colour;
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'top';
+    ctx.font = '900 ' + fontSize + 'px Arial, Helvetica, sans-serif';
+    var lineHeight = fontSize * 1.08;
+    var startY = box.y + (box.height - lines.length * lineHeight) / 2;
+    if (startY < box.y) startY = box.y;
+    for (var i = 0; i < lines.length; i++) {
+      var x = align === 'center' ? box.x + box.width / 2 : (align === 'right' ? box.x + box.width : box.x);
+      // dark outline so text reads on any background
+      ctx.lineWidth = Math.max(4, fontSize * 0.08);
+      ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+      ctx.strokeText(lines[i], x, startY + i * lineHeight);
+      ctx.fillText(lines[i], x, startY + i * lineHeight);
+    }
+  }
+  function draw() {
+    var W = canvas.width, H = canvas.height;
+    var bg = L.getBackground(state.background);
+    ctx.fillStyle = bgFill(bg);
+    ctx.fillRect(0, 0, W, H);
+
+    var layout = L.getTextBox(state.template, W, H);
+    var box = layout.title;
+    var fontSize = Math.round(box.fontSize * state.sizePct / 100);
+    var ox = state.offset.x, oy = state.offset.y;
+
+    // template decoration, drawn before the title
+    if (state.template === 'before-after' && layout.extra) {
+      ctx.fillStyle = 'rgba(255,255,255,0.18)';
+      ctx.fillRect(layout.extra.splitX - 3, 0, 6, H);
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(layout.extra.before.x, layout.extra.before.y, 190, 56);
+      ctx.fillRect(layout.extra.after.x + layout.extra.after.width - 190, layout.extra.after.y, 190, 56);
+      ctx.fillStyle = '#fff'; ctx.font = '900 32px Arial, sans-serif'; ctx.textBaseline = 'middle';
+      ctx.textAlign = 'left'; ctx.fillText('BEFORE', layout.extra.before.x + 16, layout.extra.before.y + 28);
+      ctx.textAlign = 'right'; ctx.fillText('AFTER', layout.extra.after.x + layout.extra.after.width - 16, layout.extra.after.y + 28);
+    }
+    if (state.template === 'big-number' && layout.extra) {
+      var num = L.bigNumberText(state.title);
+      ctx.fillStyle = '#facc15';
+      ctx.font = '900 ' + Math.round(layout.extra.fontSize * state.sizePct / 100) + 'px Arial, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+      var nb = { x: layout.extra.x + ox, y: layout.extra.y + oy, width: layout.extra.width, height: layout.extra.height };
+      ctx.strokeText(num, nb.x, nb.y); ctx.fillText(num, nb.x, nb.y);
+    }
+    if (state.template === 'question' && layout.extra) {
+      ctx.fillStyle = '#facc15';
+      ctx.font = '900 ' + Math.round(layout.extra.fontSize * state.sizePct / 100) + 'px Arial, sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.lineWidth = 10; ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+      ctx.strokeText('?', layout.extra.x + layout.extra.width / 2, layout.extra.y);
+      ctx.fillText('?', layout.extra.x + layout.extra.width / 2, layout.extra.y);
+    }
+
+    // title (wrapped + fitted)
+    var measure = function (t, size) {
+      ctx.font = '900 ' + size + 'px Arial, Helvetica, sans-serif';
+      var lines = L.wrapText(t, box.width, size, function (s) { return ctx.measureText(s).width; });
+      var widest = 0;
+      lines.forEach(function (ln) { widest = Math.max(widest, ctx.measureText(ln).width); });
+      return { lines: lines.length, width: widest };
+    };
+    var fitted = L.fitFontSize(state.title, box.width, box.maxLines, fontSize, 24, measure);
+    ctx.font = '900 ' + fitted + 'px Arial, Helvetica, sans-serif';
+    var lines = L.wrapText(state.title, box.width, fitted, function (s) { return ctx.measureText(s).width; }).slice(0, box.maxLines);
+    var titleBox = { x: box.x + ox, y: box.y + oy, width: box.width, height: box.height };
+    drawText(lines, titleBox, fitted, state.colour, box.align);
+
+    // optional subtitle, bottom-left under the title box
+    if (state.subtitle) {
+      ctx.font = '700 34px Arial, sans-serif';
+      ctx.fillStyle = '#facc15';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+      ctx.fillText(state.subtitle, 70 + ox, H - 70 + oy);
+    }
+  }
+
+  // controls
+  var tplEl = document.getElementById('templateList');
+  L.getTemplates().forEach(function (t) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.dataset.id = t.id; b.dataset.template = t.id;
+    b.innerHTML = '<strong></strong><small></small>';
+    b.querySelector('strong').textContent = t.name;
+    b.querySelector('small').textContent = t.description;
+    b.addEventListener('click', function () {
+      state.template = t.id; state.offset = { x: 0, y: 0 };
+      tplEl.querySelectorAll('button').forEach(function (x) { x.classList.toggle('active', x.dataset.id === t.id); });
+      draw();
+    });
+    tplEl.appendChild(b);
+  });
+  tplEl.querySelector('button').classList.add('active');
+
+  var bgEl = document.getElementById('bgList');
+  L.getBackgrounds().forEach(function (bg) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.dataset.id = bg.id; b.title = bg.name; b.setAttribute('aria-label', bg.name);
+    b.style.background = bg.type === 'gradient'
+      ? 'linear-gradient(135deg,' + bg.colors[0] + ',' + bg.colors[1] + ')' : bg.colors[0];
+    b.addEventListener('click', function () {
+      state.background = bg.id;
+      bgEl.querySelectorAll('button').forEach(function (x) { x.classList.toggle('active', x.dataset.id === bg.id); });
+      draw();
+    });
+    bgEl.appendChild(b);
+  });
+  bgEl.querySelector('button[data-id="sunset"]').classList.add('active');
+
+  document.getElementById('titleInput').addEventListener('input', function (e) { state.title = e.target.value; draw(); });
+  document.getElementById('subtitleInput').addEventListener('input', function (e) { state.subtitle = e.target.value; draw(); });
+  document.getElementById('colourSelect').addEventListener('change', function (e) { state.colour = e.target.value; draw(); });
+  document.getElementById('sizeRange').addEventListener('input', function (e) {
+    state.sizePct = +e.target.value;
+    document.getElementById('sizeVal').textContent = state.sizePct + '%';
+    draw();
+  });
+  document.getElementById('resetBtn').addEventListener('click', function () { state.offset = { x: 0, y: 0 }; draw(); });
+  document.getElementById('exportBtn').addEventListener('click', function () {
+    canvas.toBlob(function (blob) {
+      if (!blob) { statusEl.textContent = 'Export failed in this browser — try Chrome or Firefox.'; return; }
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = L.buildFilename(state.title);
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      statusEl.textContent = 'Downloaded ' + a.download + ' — 1280 × 720 PNG.';
+    }, 'image/png');
+  });
+
+  // drag the title: pointer events, canvas coords scaled to 1280x720
+  var dragging = null;
+  canvas.addEventListener('pointerdown', function (e) {
+    var r = canvas.getBoundingClientRect();
+    dragging = { px: e.clientX, py: e.clientY, ox: state.offset.x, oy: state.offset.y, scaleX: canvas.width / r.width, scaleY: canvas.height / r.height };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (!dragging) return;
+    var box = L.getTextBox(state.template).title;
+    state.offset = L.dragOffset(
+      { x: dragging.ox, y: dragging.oy },
+      (e.clientX - dragging.px) * dragging.scaleX,
+      (e.clientY - dragging.py) * dragging.scaleY,
+      box, canvas.width, canvas.height);
+    draw();
+  });
+  function endDrag() { dragging = null; }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  window.__thumbnailState = state; // exposed for testing
+  draw();
+})();
+</script>
+</body>
+</html>
