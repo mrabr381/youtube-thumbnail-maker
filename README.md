@@ -7,10 +7,6 @@
 
 > A thumbnail that gets clicked — pick a style, type your words, download it.
 
-![YouTube Thumbnail Maker in action — the live preview with the sample title "I Built a $100 vs $10,000 Gaming Setup" on the Shock / Bold template](assets/screenshot.png)
-
-*The tool in action: the thumbnail canvas with the sample title, template picker and background swatches on the left.*
-
 ![Demo — switching templates and typing a new title updates the thumbnail live](assets/demo.gif)
 
 *Demo (5 s): switching to the Big Number template, typing a new title, then switching to Question Hook — the preview updates live.*
@@ -88,7 +84,7 @@ CI runs the same command on every push (`.github/workflows/ci.yml`).
 - `logic.js` — templates, text boxes, wrapping, filenames.
 - `tests/test.js` — Node tests for the logic above.
 - `assets/hero.svg` — banner image used at the top of this README.
-- `assets/screenshot.png`, `assets/demo.gif` — screenshot and demo GIF used in this README.
+- `assets/demo.gif` — demo GIF used in this README.
 
 ## Licence
 
