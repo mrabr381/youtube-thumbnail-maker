@@ -132,7 +132,7 @@ function fitFontSize(text, maxWidth, maxLines, startSize, minSize, measureForSiz
   minSize = minSize || 24;
   while (size > minSize) {
     var result = measureForSize(text, size);
-    if (result.lines <= maxLines && result.width <= maxWidth * maxLines) return size;
+    if (result.lines <= maxLines && result.width <= maxWidth) return size;
     size -= 4;
   }
   return minSize;
